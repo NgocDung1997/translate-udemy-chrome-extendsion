@@ -444,7 +444,7 @@
   // src/content.js
   var PLAYER_SELECTORS = Object.freeze({
     VIDEO: "video",
-    PLAYER_CONTAINER: '[data-purpose="shaka-video-player"]'
+    PLAYER_CONTAINER: '[data-purpose="shaka-video-player"], [data-purpose="video-player"]'
   });
   async function initContent(runtime) {
     console.log("[UdemyVi] loaded");
@@ -462,16 +462,19 @@
       return { ok: false, error: errorMessage };
     }
   }
-  function waitForPlayerElements(timeoutMs = 15e3) {
-    const findPair = () => {
-      const container = document.querySelector(PLAYER_SELECTORS.PLAYER_CONTAINER);
-      const video = container?.querySelector(PLAYER_SELECTORS.VIDEO) ?? document.querySelector(PLAYER_SELECTORS.VIDEO);
-      if (video && container) {
-        return { video, container };
-      }
-      return null;
-    };
-    const immediate = findPair();
+  function findPlayerPairNow() {
+    const container = document.querySelector(PLAYER_SELECTORS.PLAYER_CONTAINER);
+    const video = container?.querySelector(PLAYER_SELECTORS.VIDEO) ?? document.querySelector(PLAYER_SELECTORS.VIDEO);
+    if (video && container) {
+      return { video, container };
+    }
+    if (video && video.parentElement) {
+      return { video, container: video.parentElement };
+    }
+    return null;
+  }
+  function waitForPlayerElements(timeoutMs = 2e4) {
+    const immediate = findPlayerPairNow();
     if (immediate) {
       return Promise.resolve(immediate);
     }
@@ -485,19 +488,24 @@
         resolve(result);
       };
       const observer = new MutationObserver(() => {
-        const found = findPair();
+        const found = findPlayerPairNow();
         if (found) finish(found);
       });
       observer.observe(document.documentElement, { childList: true, subtree: true });
-      const timer = setTimeout(() => finish(findPair()), timeoutMs);
+      const timer = setTimeout(() => finish(findPlayerPairNow()), timeoutMs);
     });
   }
-  function watchSpaNavigation(onUrlChange) {
-    let lastUrl = location.href;
+  function getLectureKeyFromUrl(url) {
+    const parsed = parseLectureUrl(url);
+    return parsed ? `${parsed.courseSlug}:${parsed.lectureId}` : "";
+  }
+  function watchSpaNavigation(onLectureChange) {
+    let lastKey = getLectureKeyFromUrl(location.href);
     const check = () => {
-      if (location.href !== lastUrl) {
-        lastUrl = location.href;
-        onUrlChange(lastUrl);
+      const nextKey = getLectureKeyFromUrl(location.href);
+      if (nextKey !== lastKey) {
+        lastKey = nextKey;
+        onLectureChange(location.href);
       }
     };
     const wrapHistory = (methodName) => {
@@ -595,8 +603,25 @@
       activeOverlay?.applySettings(settings);
       syncSubtitleToVideo();
     };
+    const ensureOverlayMounted = (player) => {
+      if (!player) return false;
+      bindVideo(player.video);
+      if (!activeOverlay || !document.contains(activeOverlay.host) || !player.container.contains(activeOverlay.host)) {
+        activeOverlay?.destroy();
+        activeOverlay = createSubtitleOverlay({
+          container: player.container,
+          cssUrl: chrome.runtime.getURL("dist/overlay.css"),
+          settings,
+          onCycleMode: () => void cycleDisplayMode(),
+          onRetranslate: () => void loadLecture(location.href, true),
+          onOpenOptions: () => void chrome.runtime.sendMessage({ type: "OPEN_OPTIONS" })
+        });
+      }
+      return true;
+    };
     const loadLecture = async (url, forceRetranslate = false) => {
       const currentRun = ++loadCounter;
+      stopEtaTimer();
       const parsed = parseLectureUrl(url);
       if (!parsed) {
         activeLectureId = null;
@@ -614,7 +639,11 @@
         if (currentRun !== loadCounter) return;
         const msg = error instanceof Error ? error.message : String(error);
         console.warn("[UdemyVi] L\u1ED7i l\u1EA5y ph\u1EE5 \u0111\u1EC1 Udemy:", msg);
-        activeOverlay?.setStatus(msg, { isError: true });
+        const fallbackPlayer = findPlayerPairNow();
+        if (fallbackPlayer) {
+          ensureOverlayMounted(fallbackPlayer);
+          activeOverlay?.setStatus(msg, { isError: true });
+        }
         return;
       }
       if (currentRun !== loadCounter) return;
@@ -629,33 +658,35 @@
         console.warn("[UdemyVi] Kh\xF4ng t\xECm th\u1EA5y khung tr\xECnh ph\xE1t video Udemy.");
         return;
       }
-      bindVideo(player.video);
-      if (!activeOverlay || !player.container.contains(activeOverlay.host)) {
-        activeOverlay?.destroy();
-        activeOverlay = createSubtitleOverlay({
-          container: player.container,
-          cssUrl: chrome.runtime.getURL("dist/overlay.css"),
-          settings,
-          onCycleMode: () => void cycleDisplayMode(),
-          onRetranslate: () => void loadLecture(location.href, true),
-          onOpenOptions: () => void chrome.runtime.sendMessage({ type: "OPEN_OPTIONS" })
-        });
-      }
+      ensureOverlayMounted(player);
       if (lectureInfo.status === "no_caption" || !lectureInfo.caption) {
         activeOverlay.setStatus("B\xE0i n\xE0y kh\xF4ng c\xF3 ph\u1EE5 \u0111\u1EC1 ti\u1EBFng Anh g\u1ED1c.");
         return;
       }
       activeOverlay.setStatus("\u0110ang t\u1EA3i d\u1EEF li\u1EC7u\u2026", { loading: true });
-      const response = await chrome.runtime.sendMessage({
-        type: forceRetranslate ? "RETRANSLATE_LECTURE" : "LOAD_LECTURE",
-        captionUrl: lectureInfo.caption.url,
-        courseId: lectureInfo.courseId,
-        courseTitle: lectureInfo.courseTitle,
-        lectureId: lectureInfo.lectureId,
-        lectureTitle: lectureInfo.lectureTitle
-      });
+      let response;
+      try {
+        response = await chrome.runtime.sendMessage({
+          type: forceRetranslate ? "RETRANSLATE_LECTURE" : "LOAD_LECTURE",
+          captionUrl: lectureInfo.caption.url,
+          courseId: lectureInfo.courseId,
+          courseTitle: lectureInfo.courseTitle,
+          lectureId: lectureInfo.lectureId,
+          lectureTitle: lectureInfo.lectureTitle
+        });
+      } catch (error) {
+        if (currentRun !== loadCounter) return;
+        stopEtaTimer();
+        const raw = error instanceof Error ? error.message : String(error);
+        console.warn("[UdemyVi] L\u1ED7i k\u1EBFt n\u1ED1i service worker:", raw);
+        const friendly = raw.includes("Extension context invalidated") ? "Ti\u1EC7n \xEDch v\u1EEBa \u0111\u01B0\u1EE3c t\u1EA3i l\u1EA1i \u2014 vui l\xF2ng b\u1EA5m F5 tr\xEAn trang Udemy." : 'M\u1EA5t k\u1EBFt n\u1ED1i t\u1EDBi n\u1EC1n ti\u1EC7n \xEDch \u2014 vui l\xF2ng b\u1EA5m "D\u1ECBch l\u1EA1i b\xE0i n\xE0y" ho\u1EB7c F5.';
+        activeOverlay?.setStatus(friendly, { isError: true });
+        return;
+      }
       if (currentRun !== loadCounter) return;
       stopEtaTimer();
+      const latestPlayer = findPlayerPairNow() ?? player;
+      ensureOverlayMounted(latestPlayer);
       if (!response?.ok) {
         console.warn("[UdemyVi] L\u1ED7i d\u1ECBch b\xE0i h\u1ECDc:", response?.error);
         activeOverlay.setStatus(response?.error ?? "Kh\xF4ng d\u1ECBch \u0111\u01B0\u1EE3c ph\u1EE5 \u0111\u1EC1 b\xE0i n\xE0y.", {
@@ -675,6 +706,8 @@
     };
     chrome.runtime.onMessage.addListener((message) => {
       if (message?.type === "TRANSLATION_PROGRESS" && String(message.lectureId) === String(activeLectureId)) {
+        const latestPlayer = findPlayerPairNow();
+        if (latestPlayer) ensureOverlayMounted(latestPlayer);
         updateEta(message.percent, message.etaSeconds);
       }
     });

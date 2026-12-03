@@ -9,12 +9,12 @@ import {
 } from './settings.js';
 
 /**
- * Khu vực selector DOM trình phát Udemy (chỉ dùng data-purpose, không dùng class có hậu tố băm).
+ * Khu vực selector DOM trình phát Udemy (ưu tiên data-purpose, có dự phòng video.parentElement).
  * Khi Udemy đổi giao diện trình phát, chỉ cần cập nhật tại đây.
  */
 export const PLAYER_SELECTORS = Object.freeze({
   VIDEO: 'video',
-  PLAYER_CONTAINER: '[data-purpose="shaka-video-player"]',
+  PLAYER_CONTAINER: '[data-purpose="shaka-video-player"], [data-purpose="video-player"]',
 });
 
 /**
@@ -41,21 +41,31 @@ export async function initContent(runtime) {
 }
 
 /**
- * Chờ thẻ `<video>` và khung trình phát `[data-purpose="shaka-video-player"]` xuất hiện trên trang SPA.
- * @param {number} [timeoutMs=15000]
+ * Tìm cặp `<video>` và khung trình phát hiện có trong DOM.
+ * @returns {{ video: HTMLVideoElement, container: HTMLElement } | null}
+ */
+function findPlayerPairNow() {
+  const container = document.querySelector(PLAYER_SELECTORS.PLAYER_CONTAINER);
+  const video =
+    container?.querySelector(PLAYER_SELECTORS.VIDEO) ??
+    document.querySelector(PLAYER_SELECTORS.VIDEO);
+
+  if (video && container) {
+    return { video, container };
+  }
+  if (video && video.parentElement) {
+    return { video, container: video.parentElement };
+  }
+  return null;
+}
+
+/**
+ * Chờ thẻ `<video>` và khung trình phát xuất hiện trên trang SPA.
+ * @param {number} [timeoutMs=20000]
  * @returns {Promise<{ video: HTMLVideoElement, container: HTMLElement } | null>}
  */
-function waitForPlayerElements(timeoutMs = 15000) {
-  const findPair = () => {
-    const container = document.querySelector(PLAYER_SELECTORS.PLAYER_CONTAINER);
-    const video = container?.querySelector(PLAYER_SELECTORS.VIDEO) ?? document.querySelector(PLAYER_SELECTORS.VIDEO);
-    if (video && container) {
-      return { video, container };
-    }
-    return null;
-  };
-
-  const immediate = findPair();
+function waitForPlayerElements(timeoutMs = 20000) {
+  const immediate = findPlayerPairNow();
   if (immediate) {
     return Promise.resolve(immediate);
   }
@@ -71,26 +81,37 @@ function waitForPlayerElements(timeoutMs = 15000) {
     };
 
     const observer = new MutationObserver(() => {
-      const found = findPair();
+      const found = findPlayerPairNow();
       if (found) finish(found);
     });
 
     observer.observe(document.documentElement, { childList: true, subtree: true });
-    const timer = setTimeout(() => finish(findPair()), timeoutMs);
+    const timer = setTimeout(() => finish(findPlayerPairNow()), timeoutMs);
   });
 }
 
 /**
- * Theo dõi URL thay đổi trên Udemy SPA (pushState, replaceState, popstate + kiểm tra dự phòng).
- * @param {(nextUrl: string) => void} onUrlChange
+ * Tạo khóa định danh bài học từ URL (bỏ qua thay đổi `#hash` như `#overview`, `#questions`, `#notes`).
+ * @param {string} url
+ * @returns {string}
  */
-function watchSpaNavigation(onUrlChange) {
-  let lastUrl = location.href;
+function getLectureKeyFromUrl(url) {
+  const parsed = parseLectureUrl(url);
+  return parsed ? `${parsed.courseSlug}:${parsed.lectureId}` : '';
+}
+
+/**
+ * Theo dõi chuyển bài học thực sự trên Udemy SPA (bỏ qua đổi `#hash` tab bên dưới video).
+ * @param {(nextUrl: string) => void} onLectureChange
+ */
+function watchSpaNavigation(onLectureChange) {
+  let lastKey = getLectureKeyFromUrl(location.href);
 
   const check = () => {
-    if (location.href !== lastUrl) {
-      lastUrl = location.href;
-      onUrlChange(lastUrl);
+    const nextKey = getLectureKeyFromUrl(location.href);
+    if (nextKey !== lastKey) {
+      lastKey = nextKey;
+      onLectureChange(location.href);
     }
   };
 
@@ -153,12 +174,10 @@ async function bootstrapUdemyPlayer() {
     const nextPercent = typeof percent === 'number' ? percent : 0;
     const nextSec = typeof etaSeconds === 'number' && Number.isFinite(etaSeconds) ? etaSeconds : 0;
 
-    // Tránh reset đồng hồ nhảy ngược lên khi background retry ở 0%
     if (etaState.initialized && nextPercent === 0 && etaState.percent === 0) {
       return;
     }
 
-    // Khi đang có bộ đếm, chỉ điều chỉnh mượt (không nhảy tăng vọt gây khó chịu)
     const adjustedSec =
       etaState.initialized && nextSec > etaState.remainingSec && nextPercent < 100
         ? Math.round((etaState.remainingSec + nextSec) / 2)
@@ -214,10 +233,28 @@ async function bootstrapUdemyPlayer() {
     syncSubtitleToVideo();
   };
 
+  const ensureOverlayMounted = (player) => {
+    if (!player) return false;
+    bindVideo(player.video);
+    if (!activeOverlay || !document.contains(activeOverlay.host) || !player.container.contains(activeOverlay.host)) {
+      activeOverlay?.destroy();
+      activeOverlay = createSubtitleOverlay({
+        container: player.container,
+        cssUrl: chrome.runtime.getURL('dist/overlay.css'),
+        settings,
+        onCycleMode: () => void cycleDisplayMode(),
+        onRetranslate: () => void loadLecture(location.href, true),
+        onOpenOptions: () => void chrome.runtime.sendMessage({ type: 'OPEN_OPTIONS' }),
+      });
+    }
+    return true;
+  };
+
   const loadLecture = async (url, forceRetranslate = false) => {
     const currentRun = ++loadCounter;
-    const parsed = parseLectureUrl(url);
+    stopEtaTimer();
 
+    const parsed = parseLectureUrl(url);
     if (!parsed) {
       activeLectureId = null;
       activeCues = [];
@@ -236,7 +273,11 @@ async function bootstrapUdemyPlayer() {
       if (currentRun !== loadCounter) return;
       const msg = error instanceof Error ? error.message : String(error);
       console.warn('[UdemyVi] Lỗi lấy phụ đề Udemy:', msg);
-      activeOverlay?.setStatus(msg, { isError: true });
+      const fallbackPlayer = findPlayerPairNow();
+      if (fallbackPlayer) {
+        ensureOverlayMounted(fallbackPlayer);
+        activeOverlay?.setStatus(msg, { isError: true });
+      }
       return;
     }
 
@@ -256,18 +297,7 @@ async function bootstrapUdemyPlayer() {
       return;
     }
 
-    bindVideo(player.video);
-    if (!activeOverlay || !player.container.contains(activeOverlay.host)) {
-      activeOverlay?.destroy();
-      activeOverlay = createSubtitleOverlay({
-        container: player.container,
-        cssUrl: chrome.runtime.getURL('dist/overlay.css'),
-        settings,
-        onCycleMode: () => void cycleDisplayMode(),
-        onRetranslate: () => void loadLecture(location.href, true),
-        onOpenOptions: () => void chrome.runtime.sendMessage({ type: 'OPEN_OPTIONS' }),
-      });
-    }
+    ensureOverlayMounted(player);
 
     if (lectureInfo.status === 'no_caption' || !lectureInfo.caption) {
       activeOverlay.setStatus('Bài này không có phụ đề tiếng Anh gốc.');
@@ -276,18 +306,35 @@ async function bootstrapUdemyPlayer() {
 
     activeOverlay.setStatus('Đang tải dữ liệu…', { loading: true });
 
-    const response = await chrome.runtime.sendMessage({
-      type: forceRetranslate ? 'RETRANSLATE_LECTURE' : 'LOAD_LECTURE',
-      captionUrl: lectureInfo.caption.url,
-      courseId: lectureInfo.courseId,
-      courseTitle: lectureInfo.courseTitle,
-      lectureId: lectureInfo.lectureId,
-      lectureTitle: lectureInfo.lectureTitle,
-    });
+    let response;
+    try {
+      response = await chrome.runtime.sendMessage({
+        type: forceRetranslate ? 'RETRANSLATE_LECTURE' : 'LOAD_LECTURE',
+        captionUrl: lectureInfo.caption.url,
+        courseId: lectureInfo.courseId,
+        courseTitle: lectureInfo.courseTitle,
+        lectureId: lectureInfo.lectureId,
+        lectureTitle: lectureInfo.lectureTitle,
+      });
+    } catch (error) {
+      if (currentRun !== loadCounter) return;
+      stopEtaTimer();
+      const raw = error instanceof Error ? error.message : String(error);
+      console.warn('[UdemyVi] Lỗi kết nối service worker:', raw);
+      const friendly = raw.includes('Extension context invalidated')
+        ? 'Tiện ích vừa được tải lại — vui lòng bấm F5 trên trang Udemy.'
+        : 'Mất kết nối tới nền tiện ích — vui lòng bấm "Dịch lại bài này" hoặc F5.';
+      activeOverlay?.setStatus(friendly, { isError: true });
+      return;
+    }
 
     if (currentRun !== loadCounter) return;
 
     stopEtaTimer();
+
+    // Kiểm tra lại DOM vì trình phát Shaka của Udemy có thể tự re-mount trong lúc đang dịch
+    const latestPlayer = findPlayerPairNow() ?? player;
+    ensureOverlayMounted(latestPlayer);
 
     if (!response?.ok) {
       console.warn('[UdemyVi] Lỗi dịch bài học:', response?.error);
@@ -315,6 +362,8 @@ async function bootstrapUdemyPlayer() {
       message?.type === 'TRANSLATION_PROGRESS' &&
       String(message.lectureId) === String(activeLectureId)
     ) {
+      const latestPlayer = findPlayerPairNow();
+      if (latestPlayer) ensureOverlayMounted(latestPlayer);
       updateEta(message.percent, message.etaSeconds);
     }
   });
