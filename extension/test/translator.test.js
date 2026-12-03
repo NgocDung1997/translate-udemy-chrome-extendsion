@@ -280,9 +280,27 @@ describe('translator.js — dịch danh sách câu bằng Gemini (mặc định)
     assert.equal(attempts, 2);
     assert.deepEqual(retried, [{ id: 1, vi: 'Xin chào Power BI' }]);
 
-    // Case 2: gemini-4-hydrogen luôn 503 → tự chuyển dự phòng sang gemini-3.8-flash
+    // Case 2: gemini-4-hydrogen luôn 503 → tự dò listGeminiModels và chuyển dự phòng sang model thật khả dụng
     const calledModels = [];
     const fallbackFetch = async (url) => {
+      if (url.includes('/v1beta/models?pageSize=')) {
+        return {
+          ok: true,
+          status: 200,
+          async json() {
+            return {
+              models: [
+                {
+                  name: 'models/gemini-3.8-flash',
+                  displayName: 'Gemini 3.8 Flash',
+                  supportedGenerationMethods: ['generateContent'],
+                },
+              ],
+            };
+          },
+        };
+      }
+
       const match = url.match(/\/models\/([^:]+):generateContent$/);
       const calledModel = match?.[1];
       calledModels.push(calledModel);
