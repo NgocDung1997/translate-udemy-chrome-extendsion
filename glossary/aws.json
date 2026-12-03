@@ -1,0 +1,257 @@
+{
+  "topic": "aws",
+  "version": 1,
+  "terms": [
+    {
+      "en": "AWS",
+      "keep": true,
+      "vi_note": "Amazon Web Services"
+    },
+    {
+      "en": "region",
+      "keep": true,
+      "vi_note": "vùng địa lý"
+    },
+    {
+      "en": "Availability Zone",
+      "keep": true,
+      "vi_note": "vùng sẵn sàng"
+    },
+    {
+      "en": "AZ",
+      "keep": true,
+      "vi_note": "vùng sẵn sàng"
+    },
+    {
+      "en": "IAM",
+      "keep": true,
+      "vi_note": "quản lý định danh và quyền"
+    },
+    {
+      "en": "IAM role",
+      "keep": true,
+      "vi_note": "vai trò cấp quyền"
+    },
+    {
+      "en": "IAM policy",
+      "keep": true,
+      "vi_note": "chính sách quyền"
+    },
+    {
+      "en": "S3",
+      "keep": true,
+      "vi_note": "dịch vụ lưu trữ object"
+    },
+    {
+      "en": "bucket",
+      "keep": true,
+      "vi_note": "thùng chứa trong S3"
+    },
+    {
+      "en": "object",
+      "keep": true
+    },
+    {
+      "en": "prefix",
+      "keep": true,
+      "vi_note": "tiền tố đường dẫn"
+    },
+    {
+      "en": "EC2",
+      "keep": true,
+      "vi_note": "máy chủ ảo"
+    },
+    {
+      "en": "instance",
+      "keep": true,
+      "vi_note": "máy ảo"
+    },
+    {
+      "en": "Lambda",
+      "keep": true,
+      "vi_note": "hàm chạy không cần máy chủ"
+    },
+    {
+      "en": "serverless",
+      "keep": true,
+      "vi_note": "không cần quản lý máy chủ"
+    },
+    {
+      "en": "Glue",
+      "keep": true,
+      "vi_note": "dịch vụ ETL của AWS"
+    },
+    {
+      "en": "Glue Crawler",
+      "keep": true,
+      "vi_note": "quét dữ liệu tạo schema"
+    },
+    {
+      "en": "Glue Data Catalog",
+      "keep": true
+    },
+    {
+      "en": "Athena",
+      "keep": true,
+      "vi_note": "truy vấn SQL trên S3"
+    },
+    {
+      "en": "Redshift",
+      "keep": true,
+      "vi_note": "kho dữ liệu của AWS"
+    },
+    {
+      "en": "Redshift Spectrum",
+      "keep": true
+    },
+    {
+      "en": "EMR",
+      "keep": true,
+      "vi_note": "cụm Spark/Hadoop được quản lý"
+    },
+    {
+      "en": "Kinesis",
+      "keep": true,
+      "vi_note": "dịch vụ dữ liệu luồng"
+    },
+    {
+      "en": "Kinesis Data Streams",
+      "keep": true
+    },
+    {
+      "en": "Kinesis Data Firehose",
+      "keep": true
+    },
+    {
+      "en": "MSK",
+      "keep": true,
+      "vi_note": "Kafka được quản lý"
+    },
+    {
+      "en": "DynamoDB",
+      "keep": true,
+      "vi_note": "CSDL NoSQL"
+    },
+    {
+      "en": "RDS",
+      "keep": true,
+      "vi_note": "CSDL quan hệ được quản lý"
+    },
+    {
+      "en": "Aurora",
+      "keep": true
+    },
+    {
+      "en": "Lake Formation",
+      "keep": true,
+      "vi_note": "quản trị data lake"
+    },
+    {
+      "en": "Step Functions",
+      "keep": true,
+      "vi_note": "điều phối luồng công việc"
+    },
+    {
+      "en": "MWAA",
+      "keep": true,
+      "vi_note": "Airflow được quản lý"
+    },
+    {
+      "en": "CloudWatch",
+      "keep": true,
+      "vi_note": "giám sát và log"
+    },
+    {
+      "en": "CloudTrail",
+      "keep": true,
+      "vi_note": "nhật ký hoạt động tài khoản"
+    },
+    {
+      "en": "VPC",
+      "keep": true,
+      "vi_note": "mạng riêng ảo"
+    },
+    {
+      "en": "subnet",
+      "keep": true,
+      "vi_note": "mạng con"
+    },
+    {
+      "en": "security group",
+      "keep": true,
+      "vi_note": "tường lửa của instance"
+    },
+    {
+      "en": "KMS",
+      "keep": true,
+      "vi_note": "quản lý khóa mã hóa"
+    },
+    {
+      "en": "SNS",
+      "keep": true,
+      "vi_note": "dịch vụ thông báo"
+    },
+    {
+      "en": "SQS",
+      "keep": true,
+      "vi_note": "hàng đợi tin nhắn"
+    },
+    {
+      "en": "EventBridge",
+      "keep": true
+    },
+    {
+      "en": "QuickSight",
+      "keep": true,
+      "vi_note": "công cụ BI của AWS"
+    },
+    {
+      "en": "SageMaker",
+      "keep": true
+    },
+    {
+      "en": "CloudFormation",
+      "keep": true,
+      "vi_note": "hạ tầng dạng mã"
+    },
+    {
+      "en": "AWS CLI",
+      "keep": true,
+      "vi_note": "dòng lệnh AWS"
+    },
+    {
+      "en": "console",
+      "keep": true,
+      "vi_note": "giao diện web quản trị"
+    },
+    {
+      "en": "on-demand",
+      "keep": true,
+      "vi_note": "trả theo mức dùng"
+    },
+    {
+      "en": "Reserved Instance",
+      "keep": true
+    },
+    {
+      "en": "Spot Instance",
+      "keep": true,
+      "vi_note": "máy ảo giá rẻ có thể bị thu hồi"
+    },
+    {
+      "en": "storage class",
+      "keep": true,
+      "vi_note": "hạng lưu trữ"
+    },
+    {
+      "en": "lifecycle policy",
+      "keep": true,
+      "vi_note": "chính sách vòng đời dữ liệu"
+    },
+    {
+      "en": "ARN",
+      "keep": true,
+      "vi_note": "mã định danh tài nguyên AWS"
+    }
+  ]
+}

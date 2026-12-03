@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Edit(./.env)",
+      "Read(./.env.local)",
+      "Edit(./.env.local)",
+      "Read(./.env.*.local)",
+      "Edit(./.env.*.local)",
+      "Read(./.env.production)",
+      "Edit(./.env.production)",
+      "Read(./**/.env)",
+      "Edit(./**/.env)",
+      "Read(./**/.env.local)",
+      "Edit(./**/.env.local)",
+      "Read(./**/.env.*.local)",
+      "Edit(./**/.env.*.local)",
+      "Read(./**/.env.production)",
+      "Edit(./**/.env.production)",
+      "Read(./*.pem)",
+      "Edit(./*.pem)",
+      "Read(./*.key)",
+      "Edit(./*.key)"
+    ]
+  }
+}

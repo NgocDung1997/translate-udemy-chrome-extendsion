@@ -1,0 +1,264 @@
+{
+  "topic": "power-bi",
+  "version": 2,
+  "terms": [
+    {
+      "en": "Power BI Desktop",
+      "keep": true,
+      "vi_note": "ứng dụng Power BI trên máy tính"
+    },
+    {
+      "en": "Power BI Service",
+      "keep": true,
+      "vi_note": "bản Power BI trên web"
+    },
+    {
+      "en": "Power Query",
+      "keep": true,
+      "vi_note": "công cụ lấy và làm sạch dữ liệu"
+    },
+    {
+      "en": "DAX",
+      "keep": true,
+      "vi_note": "ngôn ngữ công thức của Power BI"
+    },
+    {
+      "en": "M language",
+      "keep": true,
+      "vi_note": "ngôn ngữ của Power Query"
+    },
+    {
+      "en": "measure",
+      "keep": true,
+      "vi_note": "phép tính tổng hợp viết bằng DAX"
+    },
+    {
+      "en": "calculated column",
+      "keep": true,
+      "vi_note": "cột tính toán"
+    },
+    {
+      "en": "calculated table",
+      "keep": true,
+      "vi_note": "bảng tính toán"
+    },
+    {
+      "en": "slicer",
+      "keep": true,
+      "vi_note": "bộ lọc dạng nút bấm trên báo cáo"
+    },
+    {
+      "en": "visual",
+      "keep": true,
+      "vi_note": "biểu đồ/thành phần hiển thị"
+    },
+    {
+      "en": "report",
+      "keep": true,
+      "vi_note": "báo cáo nhiều trang"
+    },
+    {
+      "en": "dashboard",
+      "keep": true,
+      "vi_note": "trang ghim các visual"
+    },
+    {
+      "en": "dataset",
+      "keep": true,
+      "vi_note": "tập dữ liệu"
+    },
+    {
+      "en": "semantic model",
+      "keep": true,
+      "vi_note": "mô hình dữ liệu"
+    },
+    {
+      "en": "data model",
+      "keep": true,
+      "vi_note": "mô hình dữ liệu"
+    },
+    {
+      "en": "relationship",
+      "keep": true,
+      "vi_note": "quan hệ giữa các bảng"
+    },
+    {
+      "en": "cardinality",
+      "keep": true,
+      "vi_note": "kiểu quan hệ 1-1, 1-n, n-n"
+    },
+    {
+      "en": "cross filter direction",
+      "keep": true,
+      "vi_note": "chiều lọc chéo"
+    },
+    {
+      "en": "star schema",
+      "keep": true,
+      "vi_note": "mô hình hình sao"
+    },
+    {
+      "en": "fact table",
+      "keep": true,
+      "vi_note": "bảng sự kiện"
+    },
+    {
+      "en": "dimension table",
+      "keep": true,
+      "vi_note": "bảng chiều"
+    },
+    {
+      "en": "filter context",
+      "keep": true,
+      "vi_note": "ngữ cảnh lọc"
+    },
+    {
+      "en": "row context",
+      "keep": true,
+      "vi_note": "ngữ cảnh dòng"
+    },
+    {
+      "en": "CALCULATE",
+      "keep": true
+    },
+    {
+      "en": "Applied Steps",
+      "keep": true,
+      "vi_note": "danh sách bước đã áp dụng"
+    },
+    {
+      "en": "Merge Queries",
+      "keep": true,
+      "vi_note": "gộp truy vấn kiểu join"
+    },
+    {
+      "en": "Append Queries",
+      "keep": true,
+      "vi_note": "nối truy vấn"
+    },
+    {
+      "en": "unpivot",
+      "keep": true,
+      "vi_note": "xoay cột thành dòng"
+    },
+    {
+      "en": "drill down",
+      "keep": true,
+      "vi_note": "đi sâu chi tiết"
+    },
+    {
+      "en": "drill through",
+      "keep": true,
+      "vi_note": "chuyển sang trang chi tiết"
+    },
+    {
+      "en": "bookmark",
+      "keep": true,
+      "vi_note": "lưu trạng thái báo cáo"
+    },
+    {
+      "en": "tooltip",
+      "keep": true,
+      "vi_note": "khung thông tin khi rê chuột"
+    },
+    {
+      "en": "Row-Level Security",
+      "keep": true,
+      "vi_note": "phân quyền theo dòng"
+    },
+    {
+      "en": "RLS",
+      "keep": true,
+      "vi_note": "phân quyền theo dòng"
+    },
+    {
+      "en": "gateway",
+      "keep": true,
+      "vi_note": "cầu nối dữ liệu tại chỗ lên cloud"
+    },
+    {
+      "en": "DirectQuery",
+      "keep": true,
+      "vi_note": "truy vấn trực tiếp nguồn"
+    },
+    {
+      "en": "Import mode",
+      "keep": true,
+      "vi_note": "nạp dữ liệu vào mô hình"
+    },
+    {
+      "en": "refresh",
+      "keep": true,
+      "vi_note": "làm mới dữ liệu"
+    },
+    {
+      "en": "workspace",
+      "keep": true,
+      "vi_note": "không gian làm việc"
+    },
+    {
+      "en": "app",
+      "keep": true,
+      "vi_note": "ứng dụng phân phối báo cáo"
+    },
+    {
+      "en": "KPI",
+      "keep": true,
+      "vi_note": "chỉ số hiệu suất chính"
+    },
+    {
+      "en": "hierarchy",
+      "keep": true,
+      "vi_note": "phân cấp"
+    },
+    {
+      "en": "Q&A",
+      "keep": true,
+      "vi_note": "hỏi đáp bằng ngôn ngữ tự nhiên"
+    },
+    {
+      "en": "Quick Insights",
+      "keep": true
+    },
+    {
+      "en": "Fabric",
+      "keep": true,
+      "vi_note": "nền tảng dữ liệu Microsoft Fabric"
+    },
+    {
+      "en": "sensitivity label",
+      "keep": true,
+      "vi_note": "nhãn phân loại mức độ nhạy cảm của dữ liệu"
+    },
+    {
+      "en": "Admin portal",
+      "keep": true,
+      "vi_note": "trang quản trị của Power BI Service"
+    },
+    {
+      "en": "Capacity settings",
+      "keep": true,
+      "vi_note": "cài đặt dung lượng"
+    },
+    {
+      "en": "administrator",
+      "keep": false,
+      "vi": "quản trị viên"
+    },
+    {
+      "en": "tenant",
+      "keep": true,
+      "vi_note": "tổ chức trên Microsoft 365"
+    },
+    {
+      "en": "Microsoft Purview",
+      "keep": true,
+      "vi_note": "dịch vụ bảo vệ và quản trị dữ liệu"
+    },
+    {
+      "en": "GDPR",
+      "keep": true,
+      "vi_note": "luật bảo vệ dữ liệu của châu Âu"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "topic": "ibm",
+  "version": 1,
+  "terms": [
+    {
+      "en": "IBM Cloud",
+      "keep": true
+    },
+    {
+      "en": "Watson",
+      "keep": true
+    },
+    {
+      "en": "watsonx",
+      "keep": true
+    },
+    {
+      "en": "watsonx.data",
+      "keep": true
+    },
+    {
+      "en": "watsonx.ai",
+      "keep": true
+    },
+    {
+      "en": "Watson Studio",
+      "keep": true
+    },
+    {
+      "en": "Cloud Pak for Data",
+      "keep": true
+    },
+    {
+      "en": "Db2",
+      "keep": true,
+      "vi_note": "CSDL của IBM"
+    },
+    {
+      "en": "Db2 Warehouse",
+      "keep": true
+    },
+    {
+      "en": "DataStage",
+      "keep": true,
+      "vi_note": "công cụ ETL của IBM"
+    },
+    {
+      "en": "Cognos Analytics",
+      "keep": true,
+      "vi_note": "công cụ BI của IBM"
+    },
+    {
+      "en": "Cloud Object Storage",
+      "keep": true,
+      "vi_note": "lưu trữ object của IBM"
+    },
+    {
+      "en": "COS",
+      "keep": true
+    },
+    {
+      "en": "Jupyter Notebook",
+      "keep": true
+    },
+    {
+      "en": "JupyterLab",
+      "keep": true
+    },
+    {
+      "en": "SQL",
+      "keep": true
+    },
+    {
+      "en": "NoSQL",
+      "keep": true
+    },
+    {
+      "en": "MongoDB",
+      "keep": true
+    },
+    {
+      "en": "Cassandra",
+      "keep": true
+    },
+    {
+      "en": "PostgreSQL",
+      "keep": true
+    },
+    {
+      "en": "MySQL",
+      "keep": true
+    },
+    {
+      "en": "Bash",
+      "keep": true
+    },
+    {
+      "en": "shell script",
+      "keep": true
+    },
+    {
+      "en": "cron job",
+      "keep": true,
+      "vi_note": "tác vụ chạy theo lịch"
+    },
+    {
+      "en": "web scraping",
+      "keep": true,
+      "vi_note": "thu thập dữ liệu từ web"
+    },
+    {
+      "en": "Skills Network Labs",
+      "keep": true,
+      "vi_note": "môi trường thực hành của IBM"
+    },
+    {
+      "en": "hands-on lab",
+      "keep": true,
+      "vi_note": "bài thực hành"
+    },
+    {
+      "en": "capstone project",
+      "keep": true,
+      "vi_note": "dự án tổng kết"
+    },
+    {
+      "en": "Red Hat OpenShift",
+      "keep": true
+    },
+    {
+      "en": "Apache Airflow",
+      "keep": true
+    },
+    {
+      "en": "Apache Kafka",
+      "keep": true
+    },
+    {
+      "en": "Apache Spark",
+      "keep": true
+    },
+    {
+      "en": "SparkML",
+      "keep": true
+    },
+    {
+      "en": "data engineer",
+      "keep": true,
+      "vi_note": "kỹ sư dữ liệu"
+    },
+    {
+      "en": "data scientist",
+      "keep": true,
+      "vi_note": "nhà khoa học dữ liệu"
+    },
+    {
+      "en": "data analyst",
+      "keep": true,
+      "vi_note": "chuyên viên phân tích dữ liệu"
+    }
+  ]
+}

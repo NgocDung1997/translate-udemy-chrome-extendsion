@@ -1,0 +1,219 @@
+{
+  "topic": "databricks",
+  "version": 1,
+  "terms": [
+    {
+      "en": "Databricks",
+      "keep": true
+    },
+    {
+      "en": "workspace",
+      "keep": true,
+      "vi_note": "không gian làm việc"
+    },
+    {
+      "en": "notebook",
+      "keep": true,
+      "vi_note": "sổ lệnh"
+    },
+    {
+      "en": "cluster",
+      "keep": true,
+      "vi_note": "cụm máy tính toán"
+    },
+    {
+      "en": "all-purpose cluster",
+      "keep": true
+    },
+    {
+      "en": "job cluster",
+      "keep": true
+    },
+    {
+      "en": "SQL warehouse",
+      "keep": true,
+      "vi_note": "máy tính toán cho SQL"
+    },
+    {
+      "en": "serverless",
+      "keep": true
+    },
+    {
+      "en": "Unity Catalog",
+      "keep": true,
+      "vi_note": "quản trị dữ liệu tập trung"
+    },
+    {
+      "en": "catalog",
+      "keep": true
+    },
+    {
+      "en": "schema",
+      "keep": true
+    },
+    {
+      "en": "metastore",
+      "keep": true
+    },
+    {
+      "en": "Delta Lake",
+      "keep": true
+    },
+    {
+      "en": "Delta table",
+      "keep": true
+    },
+    {
+      "en": "time travel",
+      "keep": true,
+      "vi_note": "xem lại phiên bản dữ liệu cũ"
+    },
+    {
+      "en": "OPTIMIZE",
+      "keep": true
+    },
+    {
+      "en": "Z-ORDER",
+      "keep": true
+    },
+    {
+      "en": "VACUUM",
+      "keep": true
+    },
+    {
+      "en": "Auto Loader",
+      "keep": true,
+      "vi_note": "nạp file mới tăng dần"
+    },
+    {
+      "en": "Structured Streaming",
+      "keep": true
+    },
+    {
+      "en": "Delta Live Tables",
+      "keep": true,
+      "vi_note": "DLT"
+    },
+    {
+      "en": "DLT",
+      "keep": true
+    },
+    {
+      "en": "Lakeflow",
+      "keep": true
+    },
+    {
+      "en": "expectations",
+      "keep": true,
+      "vi_note": "điều kiện kiểm tra chất lượng"
+    },
+    {
+      "en": "Workflows",
+      "keep": true,
+      "vi_note": "lập lịch job"
+    },
+    {
+      "en": "job",
+      "keep": true
+    },
+    {
+      "en": "task",
+      "keep": true
+    },
+    {
+      "en": "DBFS",
+      "keep": true
+    },
+    {
+      "en": "volume",
+      "keep": true
+    },
+    {
+      "en": "external location",
+      "keep": true
+    },
+    {
+      "en": "managed table",
+      "keep": true,
+      "vi_note": "bảng do Databricks quản lý"
+    },
+    {
+      "en": "external table",
+      "keep": true,
+      "vi_note": "bảng trỏ ra file ngoài"
+    },
+    {
+      "en": "MLflow",
+      "keep": true
+    },
+    {
+      "en": "Photon",
+      "keep": true,
+      "vi_note": "engine tăng tốc"
+    },
+    {
+      "en": "Repos",
+      "keep": true
+    },
+    {
+      "en": "Git folder",
+      "keep": true
+    },
+    {
+      "en": "widget",
+      "keep": true
+    },
+    {
+      "en": "magic command",
+      "keep": true,
+      "vi_note": "lệnh %sql, %python…"
+    },
+    {
+      "en": "dbutils",
+      "keep": true
+    },
+    {
+      "en": "spark.read",
+      "keep": true
+    },
+    {
+      "en": "checkpoint",
+      "keep": true
+    },
+    {
+      "en": "trigger",
+      "keep": true
+    },
+    {
+      "en": "watermark",
+      "keep": true,
+      "vi_note": "mốc thời gian xử lý dữ liệu trễ"
+    },
+    {
+      "en": "COPY INTO",
+      "keep": true
+    },
+    {
+      "en": "MERGE INTO",
+      "keep": true
+    },
+    {
+      "en": "CTAS",
+      "keep": true,
+      "vi_note": "CREATE TABLE AS SELECT"
+    },
+    {
+      "en": "Databricks SQL",
+      "keep": true
+    },
+    {
+      "en": "Lakehouse",
+      "keep": true
+    },
+    {
+      "en": "medallion architecture",
+      "keep": true,
+      "vi_note": "kiến trúc Bronze/Silver/Gold"
+    }
+  ]
+}

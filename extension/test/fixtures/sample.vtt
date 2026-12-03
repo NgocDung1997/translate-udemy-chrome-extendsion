@@ -1,0 +1,33 @@
+WEBVTT
+
+0
+00:00.200 --> 00:02.100
+<v Instructor>Welcome back to our Power BI</v>
+
+1
+00:02.100 --> 00:04.450
+lesson on creating a DAX measure.
+
+2
+00:04.500 --> 00:06.200
+<i>First</i>, open the <b>Admin portal</b>
+
+3
+00:06.200 --> 00:08.150
+and check your <c>sensitivity label</c> policy!
+
+4
+00:08.500 --> 00:10.300
+Why do we prefer a measure over a calculated column?
+
+5
+00:10.600 --> 00:13.400
+Because a measure evaluates dynamically inside the current filter context
+
+6
+00:13.400 --> 00:16.500
+whenever the user clicks on a slicer in the report
+
+7
+00:16.500 --> 00:19.800
+and it saves memory inside your semantic model

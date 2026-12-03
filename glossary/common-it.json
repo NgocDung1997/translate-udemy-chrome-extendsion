@@ -1,0 +1,151 @@
+{
+  "topic": "common-it",
+  "version": 1,
+  "terms": [
+    {
+      "en": "database",
+      "keep": true,
+      "vi_note": "cơ sở dữ liệu"
+    },
+    {
+      "en": "query",
+      "keep": true,
+      "vi_note": "câu lệnh truy vấn dữ liệu"
+    },
+    {
+      "en": "table",
+      "keep": true,
+      "vi_note": "bảng dữ liệu"
+    },
+    {
+      "en": "column",
+      "keep": true,
+      "vi_note": "cột"
+    },
+    {
+      "en": "row",
+      "keep": true,
+      "vi_note": "dòng"
+    },
+    {
+      "en": "schema",
+      "keep": true,
+      "vi_note": "cấu trúc bảng/cơ sở dữ liệu"
+    },
+    {
+      "en": "primary key",
+      "keep": true,
+      "vi_note": "khóa chính"
+    },
+    {
+      "en": "foreign key",
+      "keep": true,
+      "vi_note": "khóa ngoại"
+    },
+    {
+      "en": "API",
+      "keep": true,
+      "vi_note": "giao diện để chương trình gọi nhau"
+    },
+    {
+      "en": "JSON",
+      "keep": true,
+      "vi_note": "định dạng dữ liệu dạng văn bản"
+    },
+    {
+      "en": "CSV",
+      "keep": true,
+      "vi_note": "file dữ liệu ngăn cách bằng dấu phẩy"
+    },
+    {
+      "en": "script",
+      "keep": true,
+      "vi_note": "đoạn mã chạy tự động"
+    },
+    {
+      "en": "function",
+      "keep": true,
+      "vi_note": "hàm"
+    },
+    {
+      "en": "parameter",
+      "keep": true,
+      "vi_note": "tham số"
+    },
+    {
+      "en": "dashboard",
+      "keep": true,
+      "vi_note": "bảng tổng hợp biểu đồ"
+    },
+    {
+      "en": "deploy",
+      "keep": true,
+      "vi_note": "triển khai lên môi trường chạy thật"
+    },
+    {
+      "en": "repository",
+      "keep": true,
+      "vi_note": "kho mã nguồn"
+    },
+    {
+      "en": "framework",
+      "keep": true,
+      "vi_note": "bộ khung phần mềm"
+    },
+    {
+      "en": "cluster",
+      "keep": true,
+      "vi_note": "cụm máy chủ"
+    },
+    {
+      "en": "server",
+      "keep": true,
+      "vi_note": "máy chủ"
+    },
+    {
+      "en": "cloud",
+      "keep": true,
+      "vi_note": "điện toán đám mây"
+    },
+    {
+      "en": "on-premises",
+      "keep": true,
+      "vi_note": "hệ thống đặt tại chỗ"
+    },
+    {
+      "en": "workspace",
+      "keep": true,
+      "vi_note": "không gian làm việc"
+    },
+    {
+      "en": "feature",
+      "keep": false,
+      "vi": "tính năng"
+    },
+    {
+      "en": "user interface",
+      "keep": false,
+      "vi": "giao diện người dùng"
+    },
+    {
+      "en": "best practice",
+      "keep": false,
+      "vi": "cách làm tốt nhất"
+    },
+    {
+      "en": "use case",
+      "keep": false,
+      "vi": "tình huống sử dụng"
+    },
+    {
+      "en": "lecture",
+      "keep": false,
+      "vi": "bài giảng"
+    },
+    {
+      "en": "section",
+      "keep": false,
+      "vi": "phần"
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+{
+  "topic": "data-engineering",
+  "version": 1,
+  "terms": [
+    {
+      "en": "ETL",
+      "keep": true,
+      "vi_note": "trích xuất - biến đổi - nạp"
+    },
+    {
+      "en": "ELT",
+      "keep": true,
+      "vi_note": "trích xuất - nạp - biến đổi"
+    },
+    {
+      "en": "pipeline",
+      "keep": true,
+      "vi_note": "luồng xử lý dữ liệu"
+    },
+    {
+      "en": "data pipeline",
+      "keep": true,
+      "vi_note": "luồng xử lý dữ liệu"
+    },
+    {
+      "en": "data warehouse",
+      "keep": true,
+      "vi_note": "kho dữ liệu"
+    },
+    {
+      "en": "data lake",
+      "keep": true,
+      "vi_note": "hồ dữ liệu thô"
+    },
+    {
+      "en": "lakehouse",
+      "keep": true,
+      "vi_note": "kết hợp data lake và warehouse"
+    },
+    {
+      "en": "data mart",
+      "keep": true,
+      "vi_note": "kho dữ liệu theo phòng ban"
+    },
+    {
+      "en": "batch processing",
+      "keep": true,
+      "vi_note": "xử lý theo lô"
+    },
+    {
+      "en": "stream processing",
+      "keep": true,
+      "vi_note": "xử lý luồng thời gian thực"
+    },
+    {
+      "en": "streaming",
+      "keep": true
+    },
+    {
+      "en": "real-time",
+      "keep": true,
+      "vi_note": "thời gian thực"
+    },
+    {
+      "en": "ingestion",
+      "keep": true,
+      "vi_note": "nạp dữ liệu vào hệ thống"
+    },
+    {
+      "en": "orchestration",
+      "keep": true,
+      "vi_note": "điều phối các tác vụ"
+    },
+    {
+      "en": "DAG",
+      "keep": true,
+      "vi_note": "đồ thị tác vụ không vòng"
+    },
+    {
+      "en": "Airflow",
+      "keep": true,
+      "vi_note": "Apache Airflow"
+    },
+    {
+      "en": "Kafka",
+      "keep": true,
+      "vi_note": "Apache Kafka"
+    },
+    {
+      "en": "Spark",
+      "keep": true,
+      "vi_note": "Apache Spark"
+    },
+    {
+      "en": "Hadoop",
+      "keep": true
+    },
+    {
+      "en": "HDFS",
+      "keep": true
+    },
+    {
+      "en": "partition",
+      "keep": true,
+      "vi_note": "phân vùng dữ liệu"
+    },
+    {
+      "en": "partitioning",
+      "keep": true,
+      "vi_note": "chia phân vùng"
+    },
+    {
+      "en": "bucketing",
+      "keep": true,
+      "vi_note": "chia bucket"
+    },
+    {
+      "en": "shuffle",
+      "keep": true,
+      "vi_note": "xáo trộn dữ liệu giữa các node"
+    },
+    {
+      "en": "Parquet",
+      "keep": true,
+      "vi_note": "định dạng file dạng cột"
+    },
+    {
+      "en": "Avro",
+      "keep": true
+    },
+    {
+      "en": "ORC",
+      "keep": true
+    },
+    {
+      "en": "Delta Lake",
+      "keep": true
+    },
+    {
+      "en": "Apache Iceberg",
+      "keep": true
+    },
+    {
+      "en": "Hudi",
+      "keep": true
+    },
+    {
+      "en": "data quality",
+      "keep": true,
+      "vi_note": "chất lượng dữ liệu"
+    },
+    {
+      "en": "data lineage",
+      "keep": true,
+      "vi_note": "nguồn gốc/dòng chảy dữ liệu"
+    },
+    {
+      "en": "data governance",
+      "keep": true,
+      "vi_note": "quản trị dữ liệu"
+    },
+    {
+      "en": "metadata",
+      "keep": true,
+      "vi_note": "dữ liệu mô tả dữ liệu"
+    },
+    {
+      "en": "data catalog",
+      "keep": true,
+      "vi_note": "danh mục dữ liệu"
+    },
+    {
+      "en": "CDC",
+      "keep": true,
+      "vi_note": "bắt thay đổi dữ liệu"
+    },
+    {
+      "en": "change data capture",
+      "keep": true,
+      "vi_note": "bắt thay đổi dữ liệu"
+    },
+    {
+      "en": "slowly changing dimension",
+      "keep": true,
+      "vi_note": "chiều thay đổi chậm"
+    },
+    {
+      "en": "SCD",
+      "keep": true
+    },
+    {
+      "en": "upsert",
+      "keep": true,
+      "vi_note": "cập nhật hoặc chèn mới"
+    },
+    {
+      "en": "merge",
+      "keep": true
+    },
+    {
+      "en": "idempotent",
+      "keep": true,
+      "vi_note": "chạy lại nhiều lần cho cùng kết quả"
+    },
+    {
+      "en": "backfill",
+      "keep": true,
+      "vi_note": "chạy bù dữ liệu quá khứ"
+    },
+    {
+      "en": "medallion architecture",
+      "keep": true,
+      "vi_note": "kiến trúc Bronze/Silver/Gold"
+    },
+    {
+      "en": "bronze layer",
+      "keep": true,
+      "vi_note": "tầng dữ liệu thô"
+    },
+    {
+      "en": "silver layer",
+      "keep": true,
+      "vi_note": "tầng dữ liệu đã làm sạch"
+    },
+    {
+      "en": "gold layer",
+      "keep": true,
+      "vi_note": "tầng dữ liệu phục vụ phân tích"
+    },
+    {
+      "en": "OLTP",
+      "keep": true,
+      "vi_note": "hệ thống giao dịch"
+    },
+    {
+      "en": "OLAP",
+      "keep": true,
+      "vi_note": "hệ thống phân tích"
+    },
+    {
+      "en": "normalization",
+      "keep": true,
+      "vi_note": "chuẩn hóa"
+    },
+    {
+      "en": "denormalization",
+      "keep": true,
+      "vi_note": "phi chuẩn hóa"
+    },
+    {
+      "en": "dbt",
+      "keep": true
+    },
+    {
+      "en": "Docker",
+      "keep": true
+    },
+    {
+      "en": "container",
+      "keep": true
+    },
+    {
+      "en": "Kubernetes",
+      "keep": true
+    },
+    {
+      "en": "throughput",
+      "keep": true,
+      "vi_note": "lưu lượng xử lý"
+    },
+    {
+      "en": "latency",
+      "keep": true,
+      "vi_note": "độ trễ"
+    },
+    {
+      "en": "scalability",
+      "keep": true,
+      "vi_note": "khả năng mở rộng"
+    },
+    {
+      "en": "fault tolerance",
+      "keep": true,
+      "vi_note": "khả năng chịu lỗi"
+    },
+    {
+      "en": "producer",
+      "keep": true,
+      "vi_note": "bên gửi dữ liệu"
+    },
+    {
+      "en": "consumer",
+      "keep": true,
+      "vi_note": "bên nhận dữ liệu"
+    },
+    {
+      "en": "topic",
+      "keep": true,
+      "vi_note": "kênh dữ liệu trong Kafka"
+    },
+    {
+      "en": "offset",
+      "keep": true,
+      "vi_note": "vị trí đọc trong topic"
+    },
+    {
+      "en": "broker",
+      "keep": true,
+      "vi_note": "máy chủ Kafka"
+    },
+    {
+      "en": "DataFrame",
+      "keep": true,
+      "vi_note": "bảng dữ liệu trong Spark/Pandas"
+    },
+    {
+      "en": "RDD",
+      "keep": true
+    },
+    {
+      "en": "transformation",
+      "keep": true,
+      "vi_note": "phép biến đổi"
+    },
+    {
+      "en": "action",
+      "keep": true,
+      "vi_note": "lệnh kích hoạt tính toán trong Spark"
+    },
+    {
+      "en": "lazy evaluation",
+      "keep": true,
+      "vi_note": "tính toán trì hoãn"
+    },
+    {
+      "en": "executor",
+      "keep": true,
+      "vi_note": "tiến trình thực thi"
+    },
+    {
+      "en": "driver",
+      "keep": true,
+      "vi_note": "tiến trình điều khiển"
+    },
+    {
+      "en": "join",
+      "keep": true
+    },
+    {
+      "en": "window function",
+      "keep": true,
+      "vi_note": "hàm cửa sổ"
+    },
+    {
+      "en": "aggregation",
+      "keep": true,
+      "vi_note": "tổng hợp"
+    }
+  ]
+}
