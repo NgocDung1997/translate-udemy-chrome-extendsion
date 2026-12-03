@@ -33222,9 +33222,8 @@ async function callGeminiBatch({
     const isPrimary = triedModels.size === 1;
     const retriesForModel = isPrimary ? maxTransientRetries : 0;
     if (!isPrimary) {
-      const msg = `${model} \u0111ang qu\xE1 t\u1EA3i, t\u1EF1 chuy\u1EC3n sang ${candidateModel}\u2026`;
-      console.warn(`[UdemyVi] ${msg}`);
-      onStatus?.(msg);
+      console.warn(`[UdemyVi] ${model} \u0111ang b\u1EADn, t\u1EF1 chuy\u1EC3n d\u1EF1 ph\xF2ng sang ${candidateModel}\u2026`);
+      onStatus?.("\u0110ang t\u1EA3i d\u1EEF li\u1EC7u\u2026");
     }
     let modelFailedStatus = null;
     for (let attempt = 0; attempt <= retriesForModel; attempt += 1) {
@@ -33250,9 +33249,10 @@ async function callGeminiBatch({
         const canRetrySameModel = RETRYABLE_HTTP_STATUSES.has(status) && attempt < retriesForModel;
         if (canRetrySameModel) {
           const delayMs = 800 * 2 ** attempt + Math.floor(Math.random() * 250);
-          onStatus?.(
-            `Gemini (${candidateModel}) \u0111ang b\u1EADn (${status}), t\u1EF1 th\u1EED l\u1EA1i ${attempt + 1}/${retriesForModel}\u2026`
+          console.warn(
+            `[UdemyVi] Gemini (${candidateModel}) t\u1EA1m b\u1EADn (${status}), t\u1EF1 th\u1EED l\u1EA1i ${attempt + 1}/${retriesForModel}\u2026`
           );
+          onStatus?.("\u0110ang t\u1EA3i d\u1EEF li\u1EC7u\u2026");
           await sleepImpl(delayMs);
           continue;
         }

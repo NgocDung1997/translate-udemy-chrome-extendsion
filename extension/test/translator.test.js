@@ -347,7 +347,7 @@ describe('translator.js — dịch danh sách câu bằng Gemini (mặc định)
       'gemini-3.8-flash',
     ]);
     assert.deepEqual(fallbackResult, [{ id: 1, vi: 'Dự phòng thành công' }]);
-    assert.ok(progressMessages.some((m) => m.includes('gemini-3.8-flash')));
+    assert.ok(progressMessages.some((m) => m.includes('Đang tải dữ liệu')));
   });
 
   it('Claude (tùy chọn): gửi structured outputs (output_config.format), ghép nhiều nhóm và báo tiến độ', async () => {

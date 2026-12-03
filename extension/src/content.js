@@ -204,7 +204,7 @@ async function bootstrapUdemyPlayer() {
       return;
     }
 
-    activeOverlay.setStatus('Đang tải và dịch phụ đề… 0%', { loading: true });
+    activeOverlay.setStatus('Đang tải dữ liệu…', { loading: true });
 
     const response = await chrome.runtime.sendMessage({
       type: forceRetranslate ? 'RETRANSLATE_LECTURE' : 'LOAD_LECTURE',
@@ -238,10 +238,8 @@ async function bootstrapUdemyPlayer() {
       message?.type === 'TRANSLATION_PROGRESS' &&
       String(message.lectureId) === String(activeLectureId)
     ) {
-      const statusText = message.message
-        ? `${message.message} (${message.percent}%)`
-        : `Đang dịch… ${message.percent}%`;
-      activeOverlay?.setStatus(statusText, { loading: true });
+      const pct = typeof message.percent === 'number' && message.percent > 0 ? ` ${message.percent}%` : '';
+      activeOverlay?.setStatus(`Đang tải dữ liệu…${pct}`, { loading: true });
     }
   });
 

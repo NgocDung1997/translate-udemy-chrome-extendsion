@@ -571,7 +571,7 @@
         activeOverlay.setStatus("B\xE0i n\xE0y kh\xF4ng c\xF3 ph\u1EE5 \u0111\u1EC1 ti\u1EBFng Anh g\u1ED1c.");
         return;
       }
-      activeOverlay.setStatus("\u0110ang t\u1EA3i v\xE0 d\u1ECBch ph\u1EE5 \u0111\u1EC1\u2026 0%", { loading: true });
+      activeOverlay.setStatus("\u0110ang t\u1EA3i d\u1EEF li\u1EC7u\u2026", { loading: true });
       const response = await chrome.runtime.sendMessage({
         type: forceRetranslate ? "RETRANSLATE_LECTURE" : "LOAD_LECTURE",
         captionUrl: lectureInfo.caption.url,
@@ -597,8 +597,8 @@
     };
     chrome.runtime.onMessage.addListener((message) => {
       if (message?.type === "TRANSLATION_PROGRESS" && String(message.lectureId) === String(activeLectureId)) {
-        const statusText = message.message ? `${message.message} (${message.percent}%)` : `\u0110ang d\u1ECBch\u2026 ${message.percent}%`;
-        activeOverlay?.setStatus(statusText, { loading: true });
+        const pct = typeof message.percent === "number" && message.percent > 0 ? ` ${message.percent}%` : "";
+        activeOverlay?.setStatus(`\u0110ang t\u1EA3i d\u1EEF li\u1EC7u\u2026${pct}`, { loading: true });
       }
     });
     subscribeSettings((nextSettings) => {
