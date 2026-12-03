@@ -39,9 +39,24 @@ describe('translator.js — dịch danh sách câu bằng Gemini (mặc định)
     assert.equal(DEFAULT_MODEL, 'gemini-4-hydrogen');
   });
 
-  it('ước tính thời gian dịch còn lại và định dạng tiếng Việt hợp lý', () => {
-    assert.equal(estimateRemainingSeconds({ completed: 0, total: 100, elapsedMs: 0 }), 18);
-    assert.equal(estimateRemainingSeconds({ completed: 40, total: 120, elapsedMs: 8000 }), 16);
+  it('ước tính thời gian dịch còn lại ổn định, tự trừ elapsedMs khi retry và định dạng tiếng Việt', () => {
+    const init = estimateRemainingSeconds({ completed: 0, total: 100, elapsedMs: 0, batchCount: 3 });
+    assert.equal(init, 47);
+
+    // Khi retry ở completed=0 sau 10 giây, ETA phải giảm xuống thay vì reset về 47
+    const after10s = estimateRemainingSeconds({ completed: 0, total: 100, elapsedMs: 10000, batchCount: 3 });
+    assert.equal(after10s, 37);
+
+    // Khi có secPerCueHint đã học từ lần chạy thật trước đó
+    const withHint = estimateRemainingSeconds({
+      completed: 0,
+      total: 100,
+      elapsedMs: 0,
+      batchCount: 3,
+      secPerCueHint: 0.25,
+    });
+    assert.equal(withHint, 34);
+
     assert.equal(estimateRemainingSeconds({ completed: 120, total: 120, elapsedMs: 24000 }), 0);
     assert.equal(formatEtaVietnamese(15), '~15 giây');
     assert.equal(formatEtaVietnamese(75), '~1 phút 15 giây');

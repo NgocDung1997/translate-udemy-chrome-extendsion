@@ -32,6 +32,37 @@ export const MESSAGE_TYPES = Object.freeze({
 /** @type {Map<string, Promise<any>>} */
 const inFlightTranslations = new Map();
 
+const ETA_STATS_KEY = 'udemyViEtaStats';
+
+async function loadSecPerCueHint(modelKey) {
+  try {
+    const data = await globalThis.chrome?.storage?.local?.get(ETA_STATS_KEY);
+    const val = data?.[ETA_STATS_KEY]?.[modelKey];
+    return typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function recordSecPerCue(modelKey, cuesCount, elapsedMs) {
+  if (!cuesCount || cuesCount < 5 || !Number.isFinite(elapsedMs) || elapsedMs <= 0) return;
+  try {
+    const storage = globalThis.chrome?.storage?.local;
+    if (!storage) return;
+    // Cộng 15% biên an toàn vào tốc độ trung bình lưu lại để ETA sau này luôn đủ rộng
+    const measured = Math.min(1.5, Math.max(0.12, (elapsedMs / 1000 / cuesCount) * 1.15));
+    const data = await storage.get(ETA_STATS_KEY);
+    const stats = data?.[ETA_STATS_KEY] && typeof data[ETA_STATS_KEY] === 'object'
+      ? { ...data[ETA_STATS_KEY] }
+      : {};
+    const prev = typeof stats[modelKey] === 'number' ? stats[modelKey] : measured;
+    stats[modelKey] = Math.round((0.65 * measured + 0.35 * prev) * 1000) / 1000;
+    await storage.set({ [ETA_STATS_KEY]: stats });
+  } catch {
+    // Bỏ qua nếu không lưu được thống kê tốc độ
+  }
+}
+
 /**
  * Tải nội dung file `.vtt` từ `*.udemycdn.com` trong service worker (tránh CORS).
  * Không log URL đầy đủ vì URL có chữ ký CloudFront.
@@ -128,6 +159,10 @@ export async function loadOrTranslateLecture(payload, deps = {}) {
   }
 
   const workPromise = (async () => {
+    const modelStatKey = `${settings.provider}:${settings.model}`;
+    const secPerCueHint = await loadSecPerCueHint(modelStatKey);
+    const startedAt = Date.now();
+
     console.log(
       `[UdemyVi] Dịch bài ${lectureId} (${mergedCues.length} câu) bằng ${settings.provider}/${settings.model}…`,
     );
@@ -140,8 +175,11 @@ export async function loadOrTranslateLecture(payload, deps = {}) {
       provider: settings.provider,
       model: settings.model,
       apiKey: getActiveApiKey(settings),
+      secPerCueHint,
       onProgress: deps.onProgress,
     });
+
+    await recordSecPerCue(modelStatKey, mergedCues.length, Date.now() - startedAt);
 
     const viById = new Map(translated.map((item) => [item.id, item.vi]));
     const fullCues = mergedCues.map((cue) => ({
