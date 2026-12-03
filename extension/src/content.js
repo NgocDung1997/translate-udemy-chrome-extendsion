@@ -119,6 +119,55 @@ async function bootstrapUdemyPlayer() {
   let activeCues = [];
   let activeLectureId = null;
   let loadCounter = 0;
+  let etaTimer = null;
+  let etaState = { percent: 0, remainingSec: 0 };
+
+  const formatEta = (sec) => {
+    if (!Number.isFinite(sec) || sec <= 0) return 'vài giây nữa';
+    const rounded = Math.max(1, Math.round(sec));
+    if (rounded < 60) return `~${rounded} giây`;
+    const mins = Math.floor(rounded / 60);
+    const rem = rounded % 60;
+    return rem > 0 ? `~${mins} phút ${rem} giây` : `~${mins} phút`;
+  };
+
+  const renderLoadingEta = () => {
+    const pct = etaState.percent > 0 ? ` ${etaState.percent}%` : '';
+    const etaLabel =
+      etaState.remainingSec > 0
+        ? ` (còn ${formatEta(etaState.remainingSec)})`
+        : etaState.percent > 0
+          ? ' (sắp xong…)'
+          : '';
+    activeOverlay?.setStatus(`Đang tải dữ liệu…${pct}${etaLabel}`, { loading: true });
+  };
+
+  const stopEtaTimer = () => {
+    if (etaTimer) {
+      clearInterval(etaTimer);
+      etaTimer = null;
+    }
+  };
+
+  const updateEta = (percent, etaSeconds) => {
+    etaState = {
+      percent: typeof percent === 'number' ? percent : 0,
+      remainingSec: typeof etaSeconds === 'number' ? etaSeconds : 0,
+    };
+    renderLoadingEta();
+    stopEtaTimer();
+    if (etaState.remainingSec > 0) {
+      etaTimer = setInterval(() => {
+        if (etaState.remainingSec > 1) {
+          etaState.remainingSec -= 1;
+        } else {
+          etaState.remainingSec = 0;
+          stopEtaTimer();
+        }
+        renderLoadingEta();
+      }, 1000);
+    }
+  };
 
   const syncSubtitleToVideo = () => {
     if (!activeOverlay || !activeVideo) return;
@@ -217,6 +266,8 @@ async function bootstrapUdemyPlayer() {
 
     if (currentRun !== loadCounter) return;
 
+    stopEtaTimer();
+
     if (!response?.ok) {
       console.warn('[UdemyVi] Lỗi dịch bài học:', response?.error);
       activeOverlay.setStatus(response?.error ?? 'Không dịch được phụ đề bài này.', {
@@ -227,6 +278,11 @@ async function bootstrapUdemyPlayer() {
 
     activeCues = response.data.cues ?? [];
     activeOverlay.setStatus('');
+    activeOverlay.showToast(
+      response.data.fromCache
+        ? '✓ Hoàn thành! (đã tải từ bộ nhớ đệm)'
+        : '✓ Hoàn thành! Phụ đề đã sẵn sàng.',
+    );
     console.log(
       `[UdemyVi] Sẵn sàng ${activeCues.length} câu phụ đề (bài ${lectureInfo.lectureId}, cache=${response.data.fromCache}).`,
     );
@@ -238,8 +294,7 @@ async function bootstrapUdemyPlayer() {
       message?.type === 'TRANSLATION_PROGRESS' &&
       String(message.lectureId) === String(activeLectureId)
     ) {
-      const pct = typeof message.percent === 'number' && message.percent > 0 ? ` ${message.percent}%` : '';
-      activeOverlay?.setStatus(`Đang tải dữ liệu…${pct}`, { loading: true });
+      updateEta(message.percent, message.etaSeconds);
     }
   });
 

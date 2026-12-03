@@ -45,6 +45,41 @@ const GEMINI_FALLBACK_ORDER = Object.freeze([
 
 const RETRYABLE_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
 const FALLBACK_HTTP_STATUSES = new Set([404, 429, 500, 502, 503, 504]);
+const INITIAL_SECONDS_PER_CUE = 0.18;
+
+/**
+ * Ước tính số giây còn lại để hoàn tất dịch dựa trên tổng số câu và tốc độ thực tế.
+ * @param {{ completed: number, total: number, elapsedMs: number }} params
+ * @returns {number}
+ */
+export function estimateRemainingSeconds({ completed, total, elapsedMs }) {
+  if (!Number.isFinite(total) || total <= 0) return 0;
+  const remaining = Math.max(0, total - Math.max(0, completed));
+  if (remaining === 0) return 0;
+
+  if (completed > 0 && Number.isFinite(elapsedMs) && elapsedMs > 0) {
+    const secPerCue = elapsedMs / 1000 / completed;
+    return Math.max(1, Math.round(remaining * secPerCue));
+  }
+
+  return Math.max(4, Math.round(remaining * INITIAL_SECONDS_PER_CUE));
+}
+
+/**
+ * Định dạng số giây ước tính sang chuỗi tiếng Việt dễ hiểu (vd `~15 giây`, `~1 phút 20 giây`).
+ * @param {number} seconds
+ * @returns {string}
+ */
+export function formatEtaVietnamese(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return 'vài giây nữa';
+  const rounded = Math.max(1, Math.round(seconds));
+  if (rounded < 60) {
+    return `~${rounded} giây`;
+  }
+  const mins = Math.floor(rounded / 60);
+  const secs = rounded % 60;
+  return secs > 0 ? `~${mins} phút ${secs} giây` : `~${mins} phút`;
+}
 
 /**
  * Kiểm tra model Gemini có hỗ trợ `thinkingConfig.thinkingLevel` (dòng Gemini 3 / 4) hay không.
@@ -596,11 +631,19 @@ export async function translateCues({
   /** @type {Map<number, string>} */
   const translatedById = new Map();
   const total = cues.length;
+  const startedAt = Date.now();
 
   const emitProgress = (message) => {
     const completed = Math.min(total, translatedById.size);
     const percent = Math.round((completed / total) * 100);
-    onProgress?.(message ? { completed, total, percent, message } : { completed, total, percent });
+    const etaSeconds = estimateRemainingSeconds({
+      completed,
+      total,
+      elapsedMs: Date.now() - startedAt,
+    });
+    const payload = { completed, total, percent, etaSeconds };
+    if (message) payload.message = message;
+    onProgress?.(payload);
   };
 
   const runBatch = async ({ userPrompt, expectedCount }) => {

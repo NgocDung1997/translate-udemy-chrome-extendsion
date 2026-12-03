@@ -352,6 +352,9 @@
     const statusBox = document.createElement("div");
     statusBox.className = "udemy-vi-status";
     statusBox.setAttribute("role", "status");
+    const toastBox = document.createElement("div");
+    toastBox.className = "udemy-vi-toast";
+    toastBox.setAttribute("role", "status");
     const subtitleBox = document.createElement("div");
     subtitleBox.className = "udemy-vi-subtitles";
     const enLine = document.createElement("div");
@@ -359,10 +362,11 @@
     const viLine = document.createElement("div");
     viLine.className = "udemy-vi-line udemy-vi-vi";
     subtitleBox.append(enLine, viLine);
-    shadow.append(toolbar, statusBox, subtitleBox);
+    shadow.append(toolbar, toastBox, statusBox, subtitleBox);
     container.append(host);
     let currentSettings = { ...DEFAULT_SETTINGS, ...settings };
     let currentCue = null;
+    let toastTimer = null;
     const applySettings = (nextSettings) => {
       currentSettings = { ...currentSettings, ...nextSettings };
       const fontSize = currentSettings.fontSize ?? DEFAULT_SETTINGS.fontSize;
@@ -406,7 +410,24 @@
       statusBox.classList.add("visible");
       statusBox.classList.toggle("error", isError);
     };
+    const showToast = (message, durationMs = 3200) => {
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      if (!message) {
+        toastBox.classList.remove("visible");
+        return;
+      }
+      toastBox.textContent = message;
+      toastBox.classList.add("visible");
+      toastTimer = setTimeout(() => {
+        toastBox.classList.remove("visible");
+        toastTimer = null;
+      }, durationMs);
+    };
     const destroy = () => {
+      if (toastTimer) clearTimeout(toastTimer);
       host.remove();
     };
     applySettings(currentSettings);
@@ -415,6 +436,7 @@
       applySettings,
       renderCue,
       setStatus,
+      showToast,
       destroy
     };
   }
@@ -500,6 +522,46 @@
     let activeCues = [];
     let activeLectureId = null;
     let loadCounter = 0;
+    let etaTimer = null;
+    let etaState = { percent: 0, remainingSec: 0 };
+    const formatEta = (sec) => {
+      if (!Number.isFinite(sec) || sec <= 0) return "v\xE0i gi\xE2y n\u1EEFa";
+      const rounded = Math.max(1, Math.round(sec));
+      if (rounded < 60) return `~${rounded} gi\xE2y`;
+      const mins = Math.floor(rounded / 60);
+      const rem = rounded % 60;
+      return rem > 0 ? `~${mins} ph\xFAt ${rem} gi\xE2y` : `~${mins} ph\xFAt`;
+    };
+    const renderLoadingEta = () => {
+      const pct = etaState.percent > 0 ? ` ${etaState.percent}%` : "";
+      const etaLabel = etaState.remainingSec > 0 ? ` (c\xF2n ${formatEta(etaState.remainingSec)})` : etaState.percent > 0 ? " (s\u1EAFp xong\u2026)" : "";
+      activeOverlay?.setStatus(`\u0110ang t\u1EA3i d\u1EEF li\u1EC7u\u2026${pct}${etaLabel}`, { loading: true });
+    };
+    const stopEtaTimer = () => {
+      if (etaTimer) {
+        clearInterval(etaTimer);
+        etaTimer = null;
+      }
+    };
+    const updateEta = (percent, etaSeconds) => {
+      etaState = {
+        percent: typeof percent === "number" ? percent : 0,
+        remainingSec: typeof etaSeconds === "number" ? etaSeconds : 0
+      };
+      renderLoadingEta();
+      stopEtaTimer();
+      if (etaState.remainingSec > 0) {
+        etaTimer = setInterval(() => {
+          if (etaState.remainingSec > 1) {
+            etaState.remainingSec -= 1;
+          } else {
+            etaState.remainingSec = 0;
+            stopEtaTimer();
+          }
+          renderLoadingEta();
+        }, 1e3);
+      }
+    };
     const syncSubtitleToVideo = () => {
       if (!activeOverlay || !activeVideo) return;
       const cue = findCueAtTime(activeCues, activeVideo.currentTime);
@@ -581,6 +643,7 @@
         lectureTitle: lectureInfo.lectureTitle
       });
       if (currentRun !== loadCounter) return;
+      stopEtaTimer();
       if (!response?.ok) {
         console.warn("[UdemyVi] L\u1ED7i d\u1ECBch b\xE0i h\u1ECDc:", response?.error);
         activeOverlay.setStatus(response?.error ?? "Kh\xF4ng d\u1ECBch \u0111\u01B0\u1EE3c ph\u1EE5 \u0111\u1EC1 b\xE0i n\xE0y.", {
@@ -590,6 +653,9 @@
       }
       activeCues = response.data.cues ?? [];
       activeOverlay.setStatus("");
+      activeOverlay.showToast(
+        response.data.fromCache ? "\u2713 Ho\xE0n th\xE0nh! (\u0111\xE3 t\u1EA3i t\u1EEB b\u1ED9 nh\u1EDB \u0111\u1EC7m)" : "\u2713 Ho\xE0n th\xE0nh! Ph\u1EE5 \u0111\u1EC1 \u0111\xE3 s\u1EB5n s\xE0ng."
+      );
       console.log(
         `[UdemyVi] S\u1EB5n s\xE0ng ${activeCues.length} c\xE2u ph\u1EE5 \u0111\u1EC1 (b\xE0i ${lectureInfo.lectureId}, cache=${response.data.fromCache}).`
       );
@@ -597,8 +663,7 @@
     };
     chrome.runtime.onMessage.addListener((message) => {
       if (message?.type === "TRANSLATION_PROGRESS" && String(message.lectureId) === String(activeLectureId)) {
-        const pct = typeof message.percent === "number" && message.percent > 0 ? ` ${message.percent}%` : "";
-        activeOverlay?.setStatus(`\u0110ang t\u1EA3i d\u1EEF li\u1EC7u\u2026${pct}`, { loading: true });
+        updateEta(message.percent, message.etaSeconds);
       }
     });
     subscribeSettings((nextSettings) => {

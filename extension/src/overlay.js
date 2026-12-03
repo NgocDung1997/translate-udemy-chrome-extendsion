@@ -112,6 +112,10 @@ export function createSubtitleOverlay({
   statusBox.className = 'udemy-vi-status';
   statusBox.setAttribute('role', 'status');
 
+  const toastBox = document.createElement('div');
+  toastBox.className = 'udemy-vi-toast';
+  toastBox.setAttribute('role', 'status');
+
   const subtitleBox = document.createElement('div');
   subtitleBox.className = 'udemy-vi-subtitles';
 
@@ -122,11 +126,12 @@ export function createSubtitleOverlay({
   viLine.className = 'udemy-vi-line udemy-vi-vi';
 
   subtitleBox.append(enLine, viLine);
-  shadow.append(toolbar, statusBox, subtitleBox);
+  shadow.append(toolbar, toastBox, statusBox, subtitleBox);
   container.append(host);
 
   let currentSettings = { ...DEFAULT_SETTINGS, ...settings };
   let currentCue = null;
+  let toastTimer = null;
 
   const applySettings = (nextSettings) => {
     currentSettings = { ...currentSettings, ...nextSettings };
@@ -180,7 +185,25 @@ export function createSubtitleOverlay({
     statusBox.classList.toggle('error', isError);
   };
 
+  const showToast = (message, durationMs = 3200) => {
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    if (!message) {
+      toastBox.classList.remove('visible');
+      return;
+    }
+    toastBox.textContent = message;
+    toastBox.classList.add('visible');
+    toastTimer = setTimeout(() => {
+      toastBox.classList.remove('visible');
+      toastTimer = null;
+    }, durationMs);
+  };
+
   const destroy = () => {
+    if (toastTimer) clearTimeout(toastTimer);
     host.remove();
   };
 
@@ -191,6 +214,7 @@ export function createSubtitleOverlay({
     applySettings,
     renderCue,
     setStatus,
+    showToast,
     destroy,
   };
 }

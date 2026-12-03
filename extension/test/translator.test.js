@@ -5,7 +5,9 @@ import {
   DEFAULT_MODEL,
   DEFAULT_PROVIDER,
   PROVIDERS,
+  estimateRemainingSeconds,
   extractGeminiTranslationItems,
+  formatEtaVietnamese,
   formatTranslatorError,
   listGeminiModels,
   splitBatches,
@@ -35,6 +37,15 @@ describe('translator.js — dịch danh sách câu bằng Gemini (mặc định)
   it('mặc định chọn provider Gemini và model gemini-4-hydrogen', () => {
     assert.equal(DEFAULT_PROVIDER, PROVIDERS.GEMINI);
     assert.equal(DEFAULT_MODEL, 'gemini-4-hydrogen');
+  });
+
+  it('ước tính thời gian dịch còn lại và định dạng tiếng Việt hợp lý', () => {
+    assert.equal(estimateRemainingSeconds({ completed: 0, total: 100, elapsedMs: 0 }), 18);
+    assert.equal(estimateRemainingSeconds({ completed: 40, total: 120, elapsedMs: 8000 }), 16);
+    assert.equal(estimateRemainingSeconds({ completed: 120, total: 120, elapsedMs: 24000 }), 0);
+    assert.equal(formatEtaVietnamese(15), '~15 giây');
+    assert.equal(formatEtaVietnamese(75), '~1 phút 15 giây');
+    assert.equal(formatEtaVietnamese(120), '~2 phút');
   });
 
   it('chia nhóm ~120 câu và đính kèm 5 câu cuối nhóm trước làm ngữ cảnh', () => {
